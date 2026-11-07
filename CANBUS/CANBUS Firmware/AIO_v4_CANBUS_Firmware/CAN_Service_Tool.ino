@@ -61,6 +61,7 @@ void Service_Tool (void)
         else if ( b == '9') CatMT_Early();
         else if ( b == 'R') ReadCAN();
         else if ( b == 'S') StopCAN();
+        else if ( b == 'D') SteerDebug();
         else if ( b == 'Z') setupPVED();
         else if ( b == 'f') gpsModeOne();
         else if ( b == 'F') gpsModeTwo();
@@ -107,6 +108,7 @@ void Help(){
   Serial.println("9 = Set Brand as Cat MT Early");
   Serial.println("R = Show CAN Data");
   Serial.println("S = Stop Data");
+  Serial.println("D = Steer debug ON/OFF (setCurve vs estCurve)");
   Serial.println("Z = Danfoss PVED parameter setup");
   Serial.println("    **GPS options**");
   Serial.println("Forwarding Mode: f = 115200, F = 460800");
@@ -210,6 +212,13 @@ void CatMT_Early() {
 void ReadCAN(){
 ShowCANData = 1;
   Serial.println("CAN Data ON, Send X To Exit Service Tool");
+  Serial.println(" ");
+}
+//**************************************************************************************
+void SteerDebug(){
+  ShowSteerDebug = !ShowSteerDebug;
+  if (ShowSteerDebug) Serial.println("Steer debug ON, Send X To Exit Service Tool");
+  else Serial.println("Steer debug OFF, Send X To Exit Service Tool");
   Serial.println(" ");
 }
 //**************************************************************************************

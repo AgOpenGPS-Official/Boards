@@ -10,7 +10,7 @@
 
 // This code is for Tony/CommonRail's board, but it can also be used with the AIO
 // uncomment the following line if you're using the All-In-One-Board
-#define isAllInOneBoard
+//#define isAllInOneBoard   // NH T6: CommonRail PCB, so AIO define is off
 
 // GPS forwarding mode: (Serial Bynav etc)
 // - GPS to Serial3, Forward to AgIO via UDP
@@ -174,6 +174,7 @@ uint8_t ISORearHitch = 250;     //Variable for hitch height from ISOBUS (0-250 *
 uint8_t KBUSRearHitch = 250;    //Variable for hitch height from KBUS (0-250 *0.4 = 0-100%) - CaseIH tractor bus
 boolean Service = 0;            //Variable for Danfoss Service Tool Mode
 boolean ShowCANData = 0;        //Variable for Showing CAN Data
+boolean ShowSteerDebug = 0;     //NH T6 debug: print setCurve vs estCurve (toggle with D in Service Tool)
 
 boolean goDown = false, endDown = false , bitState = false, bitStateOld = false;  //CAN Hitch Control
 byte hydLift = 0;
@@ -735,6 +736,25 @@ boolean intendToSteer = 0;        //Do We Intend to Steer?
           else if (Brand == 5) mappedWAS = multiMap<float>(steerAngleActual, inputWAS, outputWASFendt, 21);
           else mappedWAS = multiMap<float>(steerAngleActual, inputWAS, outputWAS, 21);
           steerAngleActual = mappedWAS;
+
+          //NH T6 debug: compare our command (setCurve) with what the tractor reports (estCurve)
+          //Output format works with Arduino Serial Plotter (label:value pairs)
+          if (ShowSteerDebug)
+          {
+              static uint32_t steerDebugTime = 0;
+              if (millis() - steerDebugTime > 200)
+              {
+                  steerDebugTime = millis();
+                  float estAngle = (float)((int32_t)estCurve - 32128 + steerSettings.wasOffset) / steerSettings.steerSensorCounts;
+                  if (estAngle < 0) estAngle = (estAngle * steerSettings.AckermanFix);
+                  Serial.print("set:");     Serial.print((int32_t)setCurve - 32128);
+                  Serial.print(" est:");    Serial.print((int32_t)estCurve - 32128);
+                  Serial.print(" SP:");     Serial.print(steerAngleSetPoint, 1);
+                  Serial.print(" act:");    Serial.print(steerAngleActual, 1);
+                  Serial.print(" estDeg:"); Serial.print(estAngle, 1);
+                  Serial.print(" steer:");  Serial.println(intendToSteer);
+              }
+          }
       
           if (watchdogTimer < WATCHDOG_THRESHOLD)
           { 
