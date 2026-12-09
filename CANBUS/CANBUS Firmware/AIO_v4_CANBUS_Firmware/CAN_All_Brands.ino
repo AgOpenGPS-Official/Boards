@@ -736,10 +736,13 @@ void K_Receive()
                 CAN_Engage();
             }
 
-            if ((KBusReceiveData.buf[0])== 178 && (KBusReceiveData.buf[1])== 4)
-            {   
-                CAN_Engage();
-            }
+            // NH T6.175: buf[1] == 4 is the transmission auto button (index finger, front of the
+            // multicontroller), not Autosteer. Autosteer button = buf[1] == 1 (also sets
+            // bit 2 of 0x18FFBB03 buf[0] on the V-Bus). Verified from a CAN log 2026-12-09.
+            //if ((KBusReceiveData.buf[0])== 178 && (KBusReceiveData.buf[1])== 4)
+            //{   
+            //    CAN_Engage();
+            //}
           }
 
           if (KBusReceiveData.id == 0x18FE4523)
